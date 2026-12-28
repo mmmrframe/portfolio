@@ -68,6 +68,11 @@ for h in SITE.rglob("*.html"):
     s = re.sub(r'<link[^>]*href="https://framerusercontent\.com/sites/icons/[^"]*"[^>]*>', "", s)
     if "_media/favicon.png" not in s: s = s.replace("</head>", FAV + "</head>", 1)
     if 'id="meetmotion-card"' not in s and 'data-framer-name="Meet Motion"' in s: s = s.replace("</head>", MEET + "</head>", 1)
+    if 'id="exclude-test-event"' not in s:
+        s = s.replace("</head>", '''<style id="exclude-test-event">
+/* Framer can restore the deleted CMS card during hydration. */
+a:is([href$="/events/test" i], [href$="/events/test/" i], [href*="/events/test?" i], [href*="/events/test#" i], [href*="/events/test/?" i], [href*="/events/test/#" i]) { display: none !important; }
+</style>''' + "</head>", 1)
     if 'id="hide-framer-badge"' not in s: s = s.replace("</head>", BADGE + "</head>", 1)
     if "body" in SKIP: h.write_text(s, encoding="utf-8"); continue
     # text-overrides / talks scripts are retired: their content is in Framer now, and with the
